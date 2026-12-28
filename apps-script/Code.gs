@@ -154,10 +154,14 @@ function installWeeklyDigestTrigger() {
 
 function getSubmissionsFile_() {
   const properties = PropertiesService.getScriptProperties();
-  const fileId = properties.getProperty("SUBMISSIONS_FILE_ID");
+  const files = DriveApp.getFilesByName(SUBMISSIONS_FILE_NAME);
 
-  if (fileId) {
-    return DriveApp.getFileById(fileId);
+  while (files.hasNext()) {
+    const file = files.next();
+    if (!file.isTrashed()) {
+      properties.setProperty("SUBMISSIONS_FILE_ID", file.getId());
+      return file;
+    }
   }
 
   const file = DriveApp.createFile(
